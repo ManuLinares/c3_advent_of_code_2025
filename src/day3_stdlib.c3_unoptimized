@@ -1,0 +1,61 @@
+module day2;
+import std;
+import std::collections::range;
+
+fn int run1(String contents)
+{
+    io::print("--- Day 2: Gift Shop (Part 1) --- ");
+    long start_time = $$sysclock();
+
+    long total_sum = 0;
+    
+    String[] ranges = contents.trim().tsplit(",");
+
+    foreach (String range_str : ranges)
+    {
+        String[] parts = range_str.tsplit("-");
+
+        long range_start  = parts[0].to_long()!!;
+        long range_end    = parts[1].to_long()!!;
+
+        Range{long} range = { range_start, range_end};
+
+        foreach (long id : range)
+        {
+            String id_str = string::tformat("%s", id);
+            usz len = id_str.len;
+
+            if (len % 2 == 0)
+            {
+                usz half_len = len / 2;
+                String first_half = id_str[0:half_len];
+                String second_half = id_str[half_len:half_len];
+
+                if (first_half == second_half)
+                {
+                    total_sum += id;
+                    // io::printfn("Invalid ID found: %d", id); // Debugging print
+                }
+            }
+        }
+    }
+
+    long end_time = $$sysclock();
+    io::printf("Clock cycles used: %s. ", (end_time - start_time));
+    io::printfn("The number of invalid IDs is: %d", total_sum);
+	return 0;
+}
+
+fn int run2(String contents)
+{
+    io::print("--- Day 2: Gift Shop (Part 2) --- ");
+    // TODO: Implement part 2
+	return 0;
+}
+
+
+fn int long.count_digits(long n)
+{
+    if (n == 0) return 1;
+    return (int)math::floor(math::log10(n)) + 1;
+}

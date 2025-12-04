@@ -1,0 +1,88 @@
+module day1;
+import std;
+
+
+struct Rotation {
+    char direction;
+    int distance;
+}
+
+faultdef EMPTY, PARSE_ERROR, NOT_FOUND;
+
+fn Rotation? parse_rotation(String line)
+{
+    if (line.len < 2) return EMPTY?;
+
+    char direction = line[0];
+    int? distance = line[1..].to_int();
+    if (catch distance) return PARSE_ERROR?;
+
+    return { direction, distance };
+}
+
+fn int run1(String contents)
+{
+    io::printn("--- Day 1: Secret Entrance (Part 1) ---");
+
+    int current_pos = 50;
+    int zero_count = 0;
+
+    String[] lines = contents.tsplit("\n");
+    foreach (String line : lines)
+    {
+        Rotation? rot = parse_rotation(line);
+        if (catch rot) continue;
+
+        if (rot.direction == 'L')
+        {
+            current_pos = (current_pos - rot.distance % 100 + 100) % 100;
+        }
+        else if (rot.direction == 'R')
+        {
+            current_pos = (current_pos + rot.distance) % 100;
+        }
+
+        if (current_pos == 0)
+        {
+            zero_count++;
+        }
+    }
+
+    io::printfn("The dial landed on 0 a total of %d times. The password is: %d", zero_count, zero_count);
+
+	return 0;
+}
+
+fn int run2(String contents) {
+    io::printn("--- Day 1: Secret Entrance (Part 2) ---");
+
+    int current_pos = 50;
+    int zero_count = 0;
+
+    String[] lines = contents.tsplit("\n");
+    foreach (String line : lines)
+    {
+        Rotation? rot = parse_rotation(line);
+        if (catch rot) continue;
+
+        if (rot.direction == 'L')
+        {
+            int start_pos = current_pos;
+            current_pos = (current_pos - rot.distance % 100 + 100) % 100;
+
+            zero_count += rot.distance / 100;
+            if (start_pos > 0 && rot.distance % 100 >= start_pos) zero_count++;
+        }
+        else if (rot.direction == 'R')
+        {
+            int start_pos = current_pos;
+            current_pos = (current_pos + rot.distance) % 100;
+
+            zero_count += rot.distance / 100;
+            if (start_pos + rot.distance % 100 >= 100) zero_count++;
+        }
+    }
+
+    io::printfn("The dial pointed at 0 a total of %d times. The password is: %d", zero_count, zero_count);
+    return 0;
+}
