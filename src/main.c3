@@ -12,14 +12,21 @@ fn usz write_callback(char* ptr, usz size, usz nmemb, void* userdata)
     return real;
 }
 
-fn String? get_input_for_day(int day, String session_cookie)
+fn String? get_input_for_day(int day, String[] args)
 {
     String file_path = string::tformat("inputs/day%d_input.txt", day);
     String? contents = (String)io::file::load(mem, file_path);
     if (catch err = contents)
     {
-        io::printfn("Info: Could not read %s: %s. Fetching from adventofcode.com...", file_path, err);
+        io::printfn("Info: Could not read %s: %s. Trying to fetch from adventofcode.com...", file_path, err);
 
+        if (args.len < 2)
+        {
+            io::printfn("Please provide your session cookie as the first argument to %s", args[0]);
+            os::exit(1);
+        }
+        String session_cookie = args[1];
+        
         DString* data = mem::new(DString);
         data.init(mem);
         Curl* c = curl::easy_init();
@@ -48,19 +55,14 @@ fn String? get_input_for_day(int day, String session_cookie)
 
 fn int main(String[] args)
 {
-	if (args.len < 2)
-	{
-		io::printfn("USAGE: %s [session_cookie]", args[0]);
-		return 1;
-	}
 
-	String? day1_input = get_input_for_day(1, args[1]);
+	String? day1_input = get_input_for_day(1, args);
 	if (try day1_input) {
 		day1::part1(day1_input);
 		day1::part2(day1_input);
 	}
 
-	String? day2_input = get_input_for_day(2, args[1]);
+	String? day2_input = get_input_for_day(2, args);
 	if (try day2_input) {
 		day2::part1(day2_input);
 		day2::part2(day2_input);
